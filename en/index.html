@@ -201,22 +201,22 @@
 <link rel="preload" as="image" href="/crest.png" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/intro/01.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/intro/02.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/03.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/04.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/05.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/06.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/07.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/08.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/09.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/10.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/11.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/12.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/13.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/14.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/intro/15.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/intro/03.jpg">
+<link rel="preload" as="image" href="/assets/intro/04.jpg">
+<link rel="preload" as="image" href="/assets/intro/05.jpg">
+<link rel="preload" as="image" href="/assets/intro/06.jpg">
+<link rel="preload" as="image" href="/assets/intro/07.jpg">
+<link rel="preload" as="image" href="/assets/intro/08.jpg">
+<link rel="preload" as="image" href="/assets/intro/09.jpg">
+<link rel="preload" as="image" href="/assets/intro/10.jpg">
+<link rel="preload" as="image" href="/assets/intro/11.jpg">
+<link rel="preload" as="image" href="/assets/intro/12.jpg">
+<link rel="preload" as="image" href="/assets/intro/13.jpg">
+<link rel="preload" as="image" href="/assets/intro/14.jpg">
+<link rel="preload" as="image" href="/assets/intro/15.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5/600.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/400.css">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/400.css"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/400.css"></noscript>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mr-dafoe@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5/400.css">
 <style>
@@ -479,7 +479,7 @@ function frame(alpha, gather){
   let acc = 0, idx = imgs.length - 1;
   for (let i = 0; i < imgs.length - 1; i++){ acc += 4.2 * (imgs.length - 1 - i*0.5) / CUTSUM; if (t < acc){ idx = i; break; } }
   if (idx !== cur){ cur = idx; zoom = 1.06 + Math.random()*0.18; }
-  const im = imgs[Math.max(cur,0)]; if (!(im.complete && im.naturalWidth)) return;
+  let k = Math.max(cur,0), im = imgs[k]; while (k > 0 && !(im.complete && im.naturalWidth)) im = imgs[--k]; if (!(im.complete && im.naturalWidth)) return;
   const s = Math.max(W/im.naturalWidth, H/im.naturalHeight) * zoom; zoom += 0.0015;
   fx.save();
   fx.globalAlpha = alpha * (0.8 + Math.random()*0.2);
@@ -529,8 +529,13 @@ function run(now){
   }
   requestAnimationFrame(run);
 }
-window.__introReady = Promise.all([...imgs, crest].map(i => i.decode().catch(() => {})));
-addEventListener('load', () => window.__introReady.then(() => { T0 = performance.now(); requestAnimationFrame(run); }));
+// start as soon as the crest and the first two pictures are ready; the rest arrive while the film runs
+const dec = i => i.decode().catch(() => {});
+window.__introReady = Promise.all([...imgs].map(dec).concat(dec(crest)));
+const firstReady = Promise.all([imgs[0], imgs[1], crest].map(dec));
+firstReady.then(() => { const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/400.css'; document.head.appendChild(f); });
+if (document.readyState === 'complete') firstReady.then(() => { T0 = performance.now(); requestAnimationFrame(run); });
+else addEventListener('DOMContentLoaded', () => firstReady.then(() => { T0 = performance.now(); requestAnimationFrame(run); }));
 
 /* ---------- after the principles: leave the tunnel into the page ---------- */
 const introEl = document.getElementById('intro'), glareEl = document.getElementById('glare'), c3 = document.getElementById('c3');
@@ -572,8 +577,32 @@ function mk(tag, cls, text, lang){
 }
 function src(el, l){ return (el.dataset && el.dataset[l]) || el.textContent.trim(); }
 function buildStage(){
+  // narrow or short screens: one paragraph / card per block, so tall blocks never overlap the next one
+  if (innerWidth < 800 || innerHeight < 500) {
+    const lim = 0.78 * innerHeight;                     // split blocks taller than most of the screen
+    [...stage.children].forEach(el => {
+      if (el.classList.contains('head') || el.dataset.cta || el.children.length < 2) return;
+      const kids = [...el.children]; let cur = el; el.replaceChildren(kids[0]);
+      for (const k of kids.slice(1)) {
+        cur.appendChild(k);
+        if (cur.offsetHeight > lim) { const n = el.cloneNode(false); cur.after(n); n.appendChild(k); cur = n; }
+      }
+    });
+  }
   blocks = [...stage.children].map(el => ({ el, tone: el.dataset.tone, ws: [...el.querySelectorAll('.w')], cta: !!el.dataset.cta }));
-  maxY = (CAM_LEN + (blocks.length - 1) * BLK + 0.55) * innerHeight;
+  // where each block starts: fixed steps on wide screens; on narrow ones, tall neighbours get a longer step so they never overlap
+  layoutSteps();
+  if (document.fonts) document.fonts.ready.then(layoutSteps);   // heights change once the web fonts are in
+}
+function layoutSteps(){
+  const narrow = innerWidth < 800 || innerHeight < 500, H = innerHeight, hs = narrow ? blocks.map(b => b.el.offsetHeight) : [];
+  let s0 = CAM_LEN;
+  blocks.forEach((b, i) => {
+    b.s0 = s0;
+    s0 += narrow && i < blocks.length - 2 ? BLK * Math.max(1, ((hs[i] + hs[i + 1]) / 2 + 0.07 * H) / (0.46 * H)) : BLK;
+  });
+  maxY = (blocks[blocks.length - 1].s0 + 0.55) * innerHeight;
+  lastY = -1;
   if (targetY > maxY) targetY = maxY;
 }
 const C_W = [246, 246, 244], C_K = [0, 0, 0], T_W = [20, 20, 20], T_K = [236, 232, 224];
@@ -589,13 +618,13 @@ function render(){
   const y = curY / innerHeight;
   // camera: orbit view → nose of J, then a slow circuit around the car while the text runs
   window.__camProg = clamp01(y / CAM_LEN);
-  window.__camOrbit = Math.max(0, (y - CAM_LEN) / Math.max(1, blocks.length * BLK));
+  window.__camOrbit = Math.max(0, (y - CAM_LEN) / Math.max(1, blocks[blocks.length - 1].s0 - CAM_LEN + BLK));
   jname.style.opacity = String(1 - clamp01(y * 1.6));
   c3.style.pointerEvents = 'auto';
   // colour follows the scroll: blend between neighbouring blocks' tones, no hard edge
   let k = 0;
   for (let i = 0; i < blocks.length; i++) {
-    const s0 = CAM_LEN + i * BLK, tone = blocks[i].tone === 'k' ? 1 : 0;
+    const s0 = blocks[i].s0, tone = blocks[i].tone === 'k' ? 1 : 0;
     const prev = i === 0 ? 0 : (blocks[i - 1].tone === 'k' ? 1 : 0);
     if (y >= s0 - 0.45) k = prev + (tone - prev) * sm((y - (s0 - 0.45)) / 0.6);
   }
@@ -605,7 +634,7 @@ function render(){
   stage.style.color = `rgb(${fg})`;
   // blocks drift up through the middle; words light up with the scroll
   blocks.forEach((b, i) => {
-    const s0 = CAM_LEN + i * BLK, u = (y - s0) / BLK;
+    const s0 = b.s0, u = (y - s0) / BLK;
     const last = i === blocks.length - 1;
     let o = sm((u + 0.55) / 0.35) * (last ? 1 : 1 - sm((u - 2.1) / 0.2));
     if (o <= 0.001) { setOp(b.el, '0'); b.el.style.pointerEvents = 'none'; return; }
@@ -640,7 +669,7 @@ addEventListener('keydown', e => {
   if (['ArrowUp','PageUp'].includes(e.key)) scrollBy(-innerHeight * 0.6);
   if (e.key === 'Home') targetY = 0; if (e.key === 'End') targetY = maxY;
 });
-addEventListener('resize', () => { maxY = (CAM_LEN + (blocks.length - 1) * BLK + 0.55) * innerHeight; });
+addEventListener('resize', layoutSteps);
 function onScroll(){ window.__tunnelOn = true; requestAnimationFrame(render); }
 
 /* language: elements with data-en / data-ja swap their text; JA for the principles, epilogue and invitation is not filled yet */
