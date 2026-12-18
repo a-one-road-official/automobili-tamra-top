@@ -35,6 +35,8 @@
   .lang{position:fixed;right:24px;top:20px;z-index:9;font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.2em;color:#777;mix-blend-mode:difference}
   .lang button{background:none;border:0;color:#777;font:inherit;letter-spacing:inherit;cursor:pointer;padding:4px}
   .lang button.on{color:#fff}
+  .lang .contact{color:#777;text-decoration:none;padding:4px;margin-right:14px}
+  .lang .contact:hover{color:#fff}
   .file{top:auto!important;bottom:14px}
   @keyframes in{to{opacity:1}}
   .sign{position:absolute;right:6vw;bottom:9vh;font-family:var(--script);font-size:clamp(44px,6.4vw,92px);line-height:.9;color:#fff;transform:rotate(-6deg);
@@ -147,9 +149,12 @@
   html[lang=ja] #flow p,html[lang=ja] #flow h4{font-family:var(--jp)}
   #flow h4{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.3vw,34px);line-height:1.4;margin-bottom:.7em}
   #flow p.sig{font-family:var(--sans);font-size:12px;letter-spacing:.2em;opacity:.7}
-  #flow .cta-blk{left:0;right:0;width:auto;text-align:center}
+  #flow .cta-blk{left:0;right:0;width:auto;text-align:center;height:100vh;display:flex;flex-direction:column}
+  #flow .cta-blk .cta{margin:auto 0!important}
   #flow .cta-blk .cta{justify-content:center;margin-top:0}
-  #flow .cta-blk footer.page{background:transparent!important;border-top:1px solid rgba(236,232,224,.12);margin:12vh 8vw 0;padding:5vh 0 0!important;text-align:left}
+  #flow .cta-blk footer.page{background:transparent!important;border-top:1px solid rgba(236,232,224,.12);margin:0 8vw;padding:3vh 0 4vh!important;text-align:left;align-items:center}
+  #flow .cta-blk footer img{width:40px}
+  #flow .cta-blk footer p{font-family:var(--sans);font-size:11px;letter-spacing:.08em;line-height:1.9;opacity:.6}
   #flow .seekblk{width:min(1200px,86vw)}
   #flow .seekblk{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px}
   #flow .seek1 h4{font-size:clamp(19px,1.6vw,24px)}
@@ -266,7 +271,7 @@
 <div class="name" id="jname"><div class="k">PROTOTYPE</div><div class="t">“J”</div><div class="spec" data-en-html="Track-only integration demonstrator, single-seater<br>1.6 L inline three-cylinder turbo, 750 PS<br>Front steel-tube frame + aluminum space frame" data-ja-html="サーキット専用・統合実証機、単座式<br>1.6L 直列三気筒ターボ 750PS<br>前部鋼管フレーム＋アルミ・スペースフレーム">Track-only integration demonstrator, single-seater<br>1.6 L inline three-cylinder turbo, 750 PS<br>Front steel-tube frame + aluminum space frame</div></div>
 <div id="status"></div>
 <div id="drop"></div>
-<div class="lang" id="lang"><button data-l="en" class="on">EN</button><span>/</span><button data-l="ja">JA</button></div>
+<div class="lang" id="lang"><a class="contact" href="mailto:admin@a1-road.com?subject=Automobili%20Tamra">CONTACT</a><button data-l="en" class="on">EN</button><span>/</span><button data-l="ja">JA</button></div>
 
 <script>
 /* ---------- 01: opening (autoplay) ----------
