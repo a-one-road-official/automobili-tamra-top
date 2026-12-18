@@ -218,23 +218,24 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mr-dafoe@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5/400.css">
 <style>
   :root{--ink:#141414;--mute:#7c7c77;--serif:"Libre Baskerville",Baskerville,Georgia,serif;--sans:"Archivo",Helvetica,sans-serif;--jp:"Noto Serif JP","Hiragino Mincho ProN",serif;--script:"Mr Dafoe",cursive}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:#000;color:#fff}
   body{overflow-x:hidden}
-  #c3{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;cursor:grab}
+  #c3{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;z-index:0;cursor:grab}
   #c3:active{cursor:grabbing}
 
   /* 01: archive footage */
-  #intro{position:fixed;inset:0;height:100vh;z-index:20}
+  #intro{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20}
   #intro.done{display:none}
   #glare{position:absolute;inset:0;opacity:0;pointer-events:none}
   #bridge{position:relative;height:220vh;z-index:2}
-  #bstage{position:sticky;top:0;height:100vh;background:#000}
+  #bstage{position:sticky;top:0;height:100vh;height:100dvh;background:#000}
   #bwhite{position:absolute;inset:0;background:#fff;opacity:0}
 
-  #stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#000}
+  #stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   #film{position:absolute;inset:0;width:100%;height:100%}
   #white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   .copy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -273,7 +274,7 @@
 
   /* 03〜: black pages */
   .page{position:relative;z-index:2;background:#000;color:#ece8e0}
-  .unless{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:18vh 8vw}
+  .unless{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:18vh 8vw}
   .unless p{font-family:var(--serif);font-size:clamp(22px,2.6vw,38px);line-height:1.5;margin:.35em 0}
   .unless p.on{opacity:1}
   .unless p i{font-style:normal;color:#8d877c}
@@ -359,7 +360,7 @@
   html[lang=ja] #flow p,html[lang=ja] #flow h4{font-family:var(--jp)}
   #flow h4{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.3vw,34px);line-height:1.4;margin-bottom:.7em}
   #flow p.sig{font-family:var(--sans);font-size:12px;letter-spacing:.2em;opacity:.7}
-  #flow .cta-blk{left:0;right:0;width:auto;text-align:center;height:100vh;display:flex;flex-direction:column}
+  #flow .cta-blk{left:0;right:0;width:auto;text-align:center;height:100vh;height:100dvh;display:flex;flex-direction:column}
   #flow .cta-blk .cta{margin:auto 0!important}
   #flow .cta-blk .cta{justify-content:center;margin-top:0}
   #flow .cta-blk footer.page{background:transparent!important;border-top:1px solid rgba(236,232,224,.12);margin:0 8vw;padding:3vh 0 4vh!important;text-align:left;align-items:center}
@@ -434,8 +435,9 @@ const CREST = "/crest.png";
 const film = document.getElementById('film'), fx = film.getContext('2d');
 const imgs = CLIPS.map(src => { const i = new Image(); i.src = src; return i; });
 const crest = new Image(); crest.src = CREST;
+if (document.fonts) document.fonts.load('400 20px Jost');
 let W, H, DPR = Math.min(devicePixelRatio, 2);
-function sizeFilm(){ W = film.width = Math.floor(innerWidth*DPR); H = film.height = Math.floor(innerHeight*DPR); }
+function sizeFilm(){ const r = film.getBoundingClientRect(); W = film.width = Math.floor((r.width||innerWidth)*DPR); H = film.height = Math.floor((r.height||innerHeight)*DPR); }
 sizeFilm(); addEventListener('resize', sizeFilm);
 document.body.classList.add('lock'); scrollTo(0,0);
 
@@ -451,17 +453,22 @@ function makeGrain(){ const d = gctx.createImageData(256,256); for (let i=0;i<d.
 const logo = document.createElement('canvas'), lg = logo.getContext('2d');
 function drawLogo(){
   logo.width = W; logo.height = H; lg.clearRect(0,0,W,H);
-  const ch = Math.min(H*0.2, W*0.16), cw = crest.width ? ch*crest.width/crest.height : ch;
-  const fs = Math.min(W*0.075, H*0.12);
-  const gap = ch*0.28, total = ch + gap + fs;
+  const ch = Math.min(H*0.2, W*(W < H ? 0.26 : 0.16)), cw = crest.width ? ch*crest.width/crest.height : ch;
+  // wordmark: Jost, capitals, wide tracking (drawn letter by letter so it works on every browser)
+  const WORD = 'AUTOMOBILI TAMRA', TR = 0.32;
+  let fs = ch * 0.27;
+  lg.font = `400 ${fs}px Jost, "Helvetica Neue", Arial, sans-serif`;
+  const wAt = f => { lg.font = `400 ${f}px Jost, "Helvetica Neue", Arial, sans-serif`; let w = 0; for (const c of WORD) w += lg.measureText(c).width + f * TR; return w - f * TR; };
+  if (wAt(fs) > W * 0.86) fs *= W * 0.86 / wAt(fs);
+  const gap = ch*0.31, total = ch + gap + fs;
   const top = (H - total)/2;
   if (crest.width) lg.drawImage(crest, (W-cw)/2, top, cw, ch);
-  lg.textAlign = 'center'; lg.textBaseline = 'top';
+  lg.textAlign = 'left'; lg.textBaseline = 'top';
   const sg = lg.createLinearGradient(0, top + ch + gap, 0, top + ch + gap + fs);
   sg.addColorStop(0,'#f4f4f2'); sg.addColorStop(0.45,'#a9a9a6'); sg.addColorStop(0.55,'#7d7d7a'); sg.addColorStop(1,'#d6d6d3');
   lg.fillStyle = sg;
-  lg.font = `400 ${fs}px "Libre Baskerville", Baskerville, Georgia, serif`;
-  lg.fillText('Automobili Tamra', W/2, top + ch + gap);
+  const tw = wAt(fs); let x = (W - tw) / 2;
+  for (const c of WORD) { lg.fillText(c, x, top + ch + gap); x += lg.measureText(c).width + fs * TR; }
 }
 
 let cur = -1, nextCut = 0, zoom = 1;
@@ -493,7 +500,7 @@ function run(now){
   const t = (now - T0)/1000;
   fx.globalCompositeOperation='source-over'; fx.filter='none'; fx.globalAlpha=1;
   fx.fillStyle='#000'; fx.fillRect(0,0,W,H);
-  if (!logo.width || logo.width !== W || !logo._ok){ drawLogo(); logo._ok = crest.complete && crest.width > 0; }
+  if (!logo.width || logo.width !== W || logo.height !== H || !logo._ok){ drawLogo(); logo._ok = crest.complete && crest.width > 0 && (!document.fonts || document.fonts.check('400 20px Jost')); }
   const ease = x => x<0?0:x>1?1:x*x*(3-2*x);
   if (t < 4.2){                                   // archive montage from the first frame
     frame(1, 0);
@@ -571,8 +578,14 @@ function buildStage(){
 }
 const C_W = [246, 246, 244], C_K = [0, 0, 0], T_W = [20, 20, 20], T_K = [236, 232, 224];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+let lastY = -1, lastH = 0;
+const setOp = (el, v) => { if (el._o !== v) { el._o = v; el.style.opacity = v; } };
 function render(){
+  momentum();
   curY += (targetY - curY) * 0.15;
+  if (Math.abs(targetY - curY) < 0.05) curY = targetY;
+  if (curY === lastY && innerHeight === lastH) { requestAnimationFrame(render); return; }
+  lastY = curY; lastH = innerHeight;
   const y = curY / innerHeight;
   // camera: orbit view → nose of J, then a slow circuit around the car while the text runs
   window.__camProg = clamp01(y / CAM_LEN);
@@ -595,22 +608,33 @@ function render(){
     const s0 = CAM_LEN + i * BLK, u = (y - s0) / BLK;
     const last = i === blocks.length - 1;
     let o = sm((u + 0.55) / 0.35) * (last ? 1 : 1 - sm((u - 2.1) / 0.2));
-    if (o <= 0.001) { if (b.el.style.opacity !== '0') b.el.style.opacity = '0'; b.el.style.pointerEvents = 'none'; return; }
+    if (o <= 0.001) { setOp(b.el, '0'); b.el.style.pointerEvents = 'none'; return; }
     const off = last ? Math.max(0, 0.5 - Math.min(u, 0.5)) : (0.5 - u);
-    b.el.style.opacity = o.toFixed(3);
-    b.el.style.transform = `translateY(calc(-50% + ${(off * 46).toFixed(2)}vh))`;
+    setOp(b.el, o.toFixed(3));
+    b.el.style.transform = `translateY(calc(-50% + ${(off * 0.46 * innerHeight).toFixed(1)}px))`;
     b.el.style.pointerEvents = b.cta && o > 0.5 ? 'auto' : 'none';
     const n = b.ws.length, r = clamp01((u + 0.25) / 0.75) * (n + 6);
-    for (let j = 0; j < n; j++) { const a = clamp01((r - j) / 6); b.ws[j].style.opacity = (0.14 + 0.86 * a).toFixed(2); }
+    for (let j = 0; j < n; j++) { const a = clamp01((r - j) / 6); setOp(b.ws[j], (0.14 + 0.86 * a).toFixed(2)); }
   });
   requestAnimationFrame(render);
 }
 function scrollBy(d){ if (!opened) return; targetY = Math.max(0, Math.min(maxY, targetY + d)); }
 addEventListener('wheel', e => { scrollBy(e.deltaY * (e.deltaMode === 1 ? 32 : 1) * 1.9); }, { passive: true });
 let ty = null;
-addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-addEventListener('touchmove', e => { if (ty === null) return; const yy = e.touches[0].clientY; scrollBy((ty - yy) * 3); ty = yy; }, { passive: true });
-addEventListener('touchend', () => { ty = null; }, { passive: true });
+let vel = 0, tt = 0;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; tt = performance.now(); vel = 0; }, { passive: true });
+addEventListener('touchmove', e => {
+  if (ty === null) return; const yy = e.touches[0].clientY, now = performance.now(), d = (ty - yy) * 3;
+  scrollBy(d); const v = d / Math.max(8, now - tt); vel = vel * 0.4 + v * 0.6; ty = yy; tt = now;
+}, { passive: true });
+addEventListener('touchend', () => { ty = null; if (performance.now() - tt > 90) vel = 0; }, { passive: true });
+// after the finger leaves, keep gliding and slow down (px per ms, decays per frame)
+let mt = 0;
+function momentum(){
+  const now = performance.now(), dt = mt ? Math.min(50, now - mt) : 16; mt = now;
+  if (ty !== null || Math.abs(vel) < 0.02) { if (ty === null) vel = 0; return; }
+  scrollBy(vel * dt); vel *= Math.pow(0.94, dt / 16);
+}
 addEventListener('keydown', e => {
   if (['ArrowDown','PageDown',' '].includes(e.key)) scrollBy(innerHeight * 0.6);
   if (['ArrowUp','PageUp'].includes(e.key)) scrollBy(-innerHeight * 0.6);
@@ -640,7 +664,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ---------- renderer / scene ---------- */
 const canvas = document.getElementById('c3');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -655,7 +679,9 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.38;
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 300);
+// portrait screens: widen the lens so the car fits a narrow phone (landscape/desktop keeps 50)
+const fovFor = a => a >= 1 ? 50 : Math.min(80, 50 + (1 - a) * 56);
+const camera = new THREE.PerspectiveCamera(fovFor(innerWidth / innerHeight), innerWidth / innerHeight, 0.05, 300);
 camera.position.set(-6.0, 2.0, 5.6);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
@@ -855,6 +881,12 @@ lgeo.setAttribute('color', new THREE.BufferAttribute(lcol, 3));
 const lmat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, fog: false });
 const streams = new THREE.LineSegments(lgeo, lmat); streams.frustumCulled = false; scene.add(streams);
 const BG = new THREE.Color(0xc9c9c5), WHITE = new THREE.Color(0xffffff);
+// colours never change: head (downstream, small x) bright, tail fades into the room — fill once
+for (let i = 0, p = 0; i < N; i++) for (let s = 0; s < SEG; s++, p += 6) {
+  const ca = BG.clone().lerp(WHITE, 1 - s / SEG), cb = BG.clone().lerp(WHITE, 1 - (s + 1) / SEG);
+  lcol[p] = ca.r; lcol[p + 1] = ca.g; lcol[p + 2] = ca.b; lcol[p + 3] = cb.r; lcol[p + 4] = cb.g; lcol[p + 5] = cb.b;
+}
+lgeo.attributes.color.needsUpdate = true;
 // per-line smoothed height profile over the car (built once the car is loaded)
 const PR = { x0: 0, dx: 0.05, n: 0 };
 function buildProfiles() {
@@ -888,15 +920,10 @@ function updateStreams(dt) {
       const ya = yOn(l, xa), yb = yOn(l, xb);
       lpos[p] = xa; lpos[p + 1] = ya; lpos[p + 2] = l.z;
       lpos[p + 3] = xb; lpos[p + 4] = yb; lpos[p + 5] = l.z;
-      // head (downstream, small x) bright, tail fades into the room
-      const ta = 1 - s / SEG, tb = 1 - (s + 1) / SEG;
-      const ca = BG.clone().lerp(WHITE, ta), cb = BG.clone().lerp(WHITE, tb);
-      lcol[p] = ca.r; lcol[p + 1] = ca.g; lcol[p + 2] = ca.b;
-      lcol[p + 3] = cb.r; lcol[p + 4] = cb.g; lcol[p + 5] = cb.b;
       p += 6;
     }
   }
-  lgeo.attributes.position.needsUpdate = true; lgeo.attributes.color.needsUpdate = true;
+  lgeo.attributes.position.needsUpdate = true;
 }
 
 /* ---------- car ---------- */
@@ -1085,7 +1112,7 @@ function driveCamera() {
 }
 
 /* ---------- loop ---------- */
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.fov = fovFor(camera.aspect); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   if (!window.__tunnelOn) return;
