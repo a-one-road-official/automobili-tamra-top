@@ -9,6 +9,7 @@
 <link rel="canonical" href="https://automobili-tamra.com/">
 <link rel="alternate" hreflang="ja" href="https://automobili-tamra.com/">
 <link rel="alternate" hreflang="en" href="https://automobili-tamra.com/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://automobili-tamra.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://automobili-tamra.com/">
 <link rel="icon" type="image/png" href="/crest.png">
 <meta property="og:type" content="website">
@@ -94,7 +95,8 @@
    "name": "Automobili Tamra",
    "inLanguage": [
     "ja",
-    "en"
+    "en",
+    "zh-Hans"
    ],
    "publisher": {
     "@id": "https://automobili-tamra.com/#organization"
@@ -420,7 +422,7 @@
 <div class="name" id="jname"><div class="k">PROTOTYPE</div><div class="t">“J”</div><div class="spec">サーキット専用・統合実証機、単座式<br>1.6L 直列三気筒ターボ 750PS<br>前部鋼管フレーム＋アルミ・スペースフレーム</div></div>
 <div id="status"></div>
 <div id="drop"></div>
-<div class="lang" id="lang"><a class="contact" href="mailto:admin@a1-road.com?subject=Automobili%20Tamra">CONTACT</a><button data-l="en">EN</button><span>/</span><button data-l="ja" class="on">JA</button></div>
+<div class="lang" id="lang"><a class="contact" href="mailto:admin@a1-road.com?subject=Automobili%20Tamra">CONTACT</a><button data-l="en">EN</button><span>/</span><button data-l="ja" class="on">JA</button><span>/</span><button data-l="zh-Hans">中文</button></div>
 
 <script>
 /* ---------- 01: opening (autoplay) ----------
@@ -677,7 +679,7 @@ function setLang(l){
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   buildStage();
 }
-document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { if (b.dataset.l !== document.documentElement.lang) location.href = b.dataset.l === 'ja' ? '/' : '/en/'; });
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { if (b.dataset.l !== document.documentElement.lang) location.href = ({ ja: '/', en: '/en/', 'zh-Hans': '/zh/' })[b.dataset.l]; });
 setLang(document.documentElement.lang);
 </script>
 

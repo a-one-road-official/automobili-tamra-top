@@ -4,12 +4,21 @@
     <loc>https://automobili-tamra.com/</loc>
     <xhtml:link rel="alternate" hreflang="ja" href="https://automobili-tamra.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://automobili-tamra.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://automobili-tamra.com/zh/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://automobili-tamra.com/"/>
   </url>
   <url>
     <loc>https://automobili-tamra.com/en/</loc>
     <xhtml:link rel="alternate" hreflang="ja" href="https://automobili-tamra.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://automobili-tamra.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://automobili-tamra.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://automobili-tamra.com/"/>
+  </url>
+  <url>
+    <loc>https://automobili-tamra.com/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://automobili-tamra.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://automobili-tamra.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://automobili-tamra.com/zh/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://automobili-tamra.com/"/>
   </url>
 </urlset>
